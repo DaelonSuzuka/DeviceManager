@@ -1,6 +1,5 @@
 from qtstrap import *
 from qtstrap.extras import log_monitor
-from main_window import MainWindow
 from style import darkPalette
 import qtawesome as qta
 import logging
@@ -12,6 +11,12 @@ from networking import DeviceClient, DeviceServer
 
 
 class Application(BaseApplication):
+    class AppInfo:
+        NAME = 'DeviceManager'
+        VERSION = '0.1'
+        PUBLISHER = 'DaelonCo'
+        ICON_PATH = 'resources/application.ico'
+
     t = QElapsedTimer()
 
     def __init__(self) -> None:
@@ -20,6 +25,7 @@ class Application(BaseApplication):
 
         super().__init__()
 
+        log_monitor.exception_logger_name = 'devicemanager.exceptions'
         log_monitor.install()
 
         self.init_app_style()
@@ -28,13 +34,11 @@ class Application(BaseApplication):
 
         # instantiate application systems
         self.device_manager = DeviceManager(self)
+        self.aboutToQuit.connect(self.device_manager.close)
+
         self.discovery = DiscoveryService(self)
         self.server = DeviceServer(self)
         self.client = DeviceClient(self)
-
-        # create window
-        self.window = MainWindow()
-        self.window.show()
 
     def init_app_style(self):
         self.setStyle('Fusion')
@@ -47,7 +51,7 @@ class Application(BaseApplication):
     #     ret = QApplication.notify(self, receiver, event)
     #     if(self.t.elapsed() > 10):
     #         logging.getLogger('performance').warning(
-    #             f"processing event type {event.type()} for object {receiver.objectName()} " 
+    #             f"processing event type {event.type()} for object {receiver.objectName()} "
     #             f"took {self.t.elapsed()}ms"
     #         )
     #     return ret

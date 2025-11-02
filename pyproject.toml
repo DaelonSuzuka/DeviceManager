@@ -1,0 +1,42 @@
+[project]
+name = "devicemanager"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "qtstrap>=0.7.1",
+    "pyserial>=3.5",
+    "pyside6==6.8.0.2",
+    "qtawesome==1.3.1",
+    "codex-engine-pyqt>=0.2.0",
+    "pyte>=0.8.2",
+    "numpy>=2.2.6",
+    "pyqtgraph>=0.13.7",
+]
+
+[tool.uv.sources]
+qtstrap = { workspace = true }
+codex-engine-pyqt = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2", ##
+]
+
+[tool.uv.workspace]
+members = [
+    "../qtstrap",           ##
+    "../codex-engine-pyqt",
+]
+
+[tool.ruff]
+line-length = 200
+
+[tool.ruff.format]
+quote-style = "single"
+exclude = ["app/app_info.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ['F405']

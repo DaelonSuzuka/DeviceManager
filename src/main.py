@@ -1,11 +1,15 @@
-from qtstrap import *
 from application import Application
-import appdirs
+from main_window import MainWindow
+
+import PySide6.QtAsyncio as QtAsyncio
 
 
 def run():
-    app = Application()
-    app.exec_()
+    Application()
+    MainWindow()
 
-if __name__ == "__main__":
+    QtAsyncio.run(handle_sigint=True)
+
+
+if __name__ == '__main__':
     run()

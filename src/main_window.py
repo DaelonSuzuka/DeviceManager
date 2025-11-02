@@ -46,6 +46,8 @@ class MainWindow(BaseMainWindow):
 
         # self.init_toolbar()
         self.init_statusbar()
+        
+        self.show()
     
     def init_toolbar(self):
         self.tool = BaseToolbar(self, 'toolbar', location='left', size=40)
