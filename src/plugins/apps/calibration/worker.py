@@ -174,7 +174,7 @@ class CalibrationWorker(QObject):
         self.target_description = {}
 
         with open('calibration.json', 'w') as f:
-            json.dump(self.final, f)
+            json.dump(self.final, f, indent=4)
 
         self.finished.emit(self.final)
 
