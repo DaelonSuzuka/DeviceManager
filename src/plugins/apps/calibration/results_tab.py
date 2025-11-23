@@ -68,10 +68,12 @@ class ResultsTab(QWidget):
             x = [p['t_rev_volts'] for p in points]
             y = [p['m_rev'] for p in points]
             temp = np.poly1d(np.polyfit(x, y, 2))
-            poly = {'a': 0, 'b': 0, 'c': 0}
-            poly['a'] = round(temp[2], 10)
-            poly['b'] = round(temp[1], 10)
-            poly['c'] = round(temp[0], 10)
+
+            poly = {
+                'a': round(temp[2], 10),  #
+                'b': round(temp[1], 10),
+                'c': round(temp[0], 10),
+            }
 
             polys['rev'][freq] = poly
 
