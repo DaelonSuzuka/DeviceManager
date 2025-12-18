@@ -16,11 +16,11 @@ class Point:
 
 class DataQueue:
     def __init__(self, keys, stabilize={}, maxlen=10):
-        self._data = {}
         self.stabilize = stabilize
         self.reject_count = 0
         self.time = TimeStamp()
 
+        self._data: dict[str, deque] = {}
         for key in keys:
             self._data[key] = deque(maxlen=maxlen)
 
@@ -33,20 +33,16 @@ class DataQueue:
         self.reject_count = 0
         self.time.update()
 
-    # def is_ready(self):
-    #     for _, queue in self._data.items():
-    #         if len(queue) != queue.maxlen:
-    #             return False
-    #     return True
-
     def is_ready(self):
         for name, queue in self._data.items():
             if len(queue) == queue.maxlen:
                 if name in self.stabilize:
-                    if ((max(queue) - min(queue)) / np.median(queue)) > self.stabilize[name]:
-                        queue.popleft()
-                        self.reject_count += 1
-                        return False
+                    x = np.median(queue)
+                    if x != 0:
+                        if ((max(queue) - min(queue)) / np.median(queue)) > self.stabilize[name]:
+                            queue.popleft()
+                            self.reject_count += 1
+                            return False
             else:
                 return False
 

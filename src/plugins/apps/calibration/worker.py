@@ -2,6 +2,7 @@ import json
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
+from datetime import datetime
 
 import numpy as np
 from codex import DeviceManager
@@ -23,6 +24,7 @@ class DataQueue:
     def __init__(self, keys, stabilize: dict[str, float] = {}, maxlen=10):
         self.stabilize = stabilize
         self.reject_count = 0
+        self.time = TimeStamp()
 
         self._data: dict[str, deque] = {}
         for key in keys:
@@ -35,6 +37,7 @@ class DataQueue:
         for _, queue in self._data.items():
             queue.clear()
         self.reject_count = 0
+        self.time.update()
 
     def is_ready(self):
         for name, queue in self._data.items():
@@ -52,11 +55,18 @@ class DataQueue:
         return True
 
     def get_data(self):
-        result = {}
+        result = {
+            '_reject_count': self.reject_count,
+            'time': self.time.time_since(),
+        }
+        raw = {}
+
+        self.time.update()
         for name, queue in self._data.items():
-            result['_reject_count'] = self.reject_count
             result[name] = np.mean(queue)
-            result[f'{name}_raw'] = list(queue)
+            raw[f'{name}_raw'] = list(queue)
+
+        result['raw'] = raw
 
         return result
 
@@ -71,6 +81,8 @@ class CalibrationWorker(QObject):
     def __init__(self):
         super().__init__()
 
+        self.start_time = datetime.now()
+
         self.switch: DTS6
         self.meter: Alpha4510A
         self.radio: TS480
@@ -83,7 +95,7 @@ class CalibrationWorker(QObject):
         self.points = []
         self.current_point = 0
         self.results = []
-        self.script = []
+        self.plan = {}
 
         fields = [
             # meter
@@ -132,15 +144,16 @@ class CalibrationWorker(QObject):
             self.target.signals.rf_received.connect(self.target_rf_received)
 
     @Slot()
-    def start(self, script):
+    def start(self, plan):
+        self.start_time = datetime.now()
         self.timer.start(50)
 
         self.points = []
         self.results = []
-        self.script = script
+        self.plan = plan
 
-        for freq in script['freqs']:
-            for power in script['powers']:
+        for freq in plan['freqs']:
+            for power in plan['powers']:
                 self.points.append(Point(freq, power))
 
         self.current_point = 0
@@ -168,12 +181,16 @@ class CalibrationWorker(QObject):
         self.stopped.emit()
 
         self.final = {}
+        plan = deepcopy(self.plan)
+        plan.pop('points')
+        self.final['plan'] = plan
         self.final['data'] = deepcopy(self.results)
-        self.final['script'] = deepcopy(self.script)
         self.final['device'] = {}
         self.target_description = {}
 
-        with open('calibration.json', 'w') as f:
+        # with open('calibration.json', 'w') as f:
+        #     json.dump(self.final, f, indent=4)
+        with open(f'results/{self.start_time.strftime("%Y%m%d-%H%M%S")}_{plan["name"]}.json', 'w') as f:
             json.dump(self.final, f, indent=4)
 
         self.finished.emit(self.final)

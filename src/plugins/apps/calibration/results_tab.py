@@ -51,29 +51,32 @@ class ResultsTab(QWidget):
         for freq in freqs:
             points = [p for p in results if p['freq'] == freq]
 
-            x = [p['t_fwd_volts'] for p in points]
-            y = [p['m_fwd'] for p in points]
-            temp = np.poly1d(np.polyfit(x, y, 2))
+            x = [0, *[p['t_fwd_volts'] for p in points]]
+            y = [0, *[p['m_fwd'] for p in points]]
 
-            poly = {
-                'a': round(temp[2], 10),  #
-                'b': round(temp[1], 10),
-                'c': round(temp[0], 10),
-            }
+            power = 2
+            temp = np.poly1d(np.polyfit(x, y, power))
+
+            alpha = 'abcdefghijklmnopqrstuvwxyz'
+            poly = {}
+            for i, p in enumerate(range(power, -1, -1)):
+                poly[alpha[i]] = round(temp[p], 10)
 
             polys['fwd'][freq] = poly
 
         for freq in freqs:
             points = [p for p in results if p['freq'] == freq]
-            x = [p['t_rev_volts'] for p in points]
-            y = [p['m_rev'] for p in points]
-            temp = np.poly1d(np.polyfit(x, y, 2))
 
-            poly = {
-                'a': round(temp[2], 10),  #
-                'b': round(temp[1], 10),
-                'c': round(temp[0], 10),
-            }
+            x = [0, *[p['t_rev_volts'] for p in points]]
+            y = [0, *[p['m_fwd'] for p in points]]
+
+            power = 2
+            temp = np.poly1d(np.polyfit(x, y, power))
+
+            alpha = 'abcdefghijklmnopqrstuvwxyz'
+            poly = {}
+            for i, p in enumerate(range(power, -1, -1)):
+                poly[alpha[i]] = round(temp[p], 10)
 
             polys['rev'][freq] = poly
 
@@ -88,18 +91,21 @@ class ResultsTab(QWidget):
 
         header.append('polynomial_t forwardCalibrationTable[NUM_OF_BANDS] = {\r\n')
         for band in bands:
-            header.append('    {' + str(polys['fwd'][band]['a']) + ', ')
+            header.append('    {')
+            header.append(str(polys['fwd'][band]['a']) + ', ')
             header.append(str(polys['fwd'][band]['b']) + ', ')
-            header.append(str(polys['fwd'][band]['c']) + '},')
+            header.append(str(polys['fwd'][band]['c']))
+            header.append('},')
             header.append(' // ' + band + '\r\n')
         header.append('};\r\n\r\n')
 
         header.append('polynomial_t reverseCalibrationTable[NUM_OF_BANDS] = {\r\n')
         for band in bands:
-            header.append('    {' + str(polys['rev'][band]['a']) + ', ')
-            header.append(str(polys['rev'][band]['b']) + ', ')
-            header.append(str(polys['rev'][band]['c']) + '},')
-            header.append(' // ' + band + '\r\n')
+            header.append('    {')
+            header.append(str(polys['fwd'][band]['a']) + ', ')
+            header.append(str(polys['fwd'][band]['b']) + ', ')
+            header.append(str(polys['fwd'][band]['c']))
+            header.append('},')
         header.append('};\r\n\r\n')
 
         return ''.join(header)

@@ -18,8 +18,8 @@ class DataSelector(QWidget):
         self.line = PersistentCheckBox(f'{name}_line', changed=changed)
         self.freqs = PersistentListWidget(f'{name}_freqs', items=['none'] + freqs, default=['none'], selectionMode=QAbstractItemView.ExtendedSelection, changed=changed)
         field_names = [data_field_names[f] for f in data_fields]
-        self.x = PersistentComboBox(f'{name}_x', items=field_names, changed=changed)
-        self.y = PersistentComboBox(f'{name}_y', items=field_names, changed=changed)
+        self.x_axis = PersistentComboBox(f'{name}_x', items=field_names, changed=changed)
+        self.y_axis = PersistentComboBox(f'{name}_y', items=field_names, changed=changed)
 
         with CVBoxLayout(self) as layout:
             with layout.hbox():
@@ -34,23 +34,23 @@ class DataSelector(QWidget):
 
             with layout.hbox():
                 layout.add(QLabel('X:'))
-                layout.add(self.x, 1)
+                layout.add(self.x_axis, 1)
 
             with layout.hbox():
                 layout.add(QLabel('Y:'))
-                layout.add(self.y, 1)
+                layout.add(self.y_axis, 1)
 
     def get_params(self):
-        if self.on.checkState() and self.x.currentText() != self.y.currentText():
+        if self.on.checkState() == Qt.CheckState.Checked and self.x_axis.currentText() != self.y_axis.currentText():
             return {
-                'x': data_field_names.inverse[self.x.currentText()][0],
-                'y': data_field_names.inverse[self.y.currentText()][0],
+                'x': data_field_names.inverse[self.x_axis.currentText()][0],
+                'y': data_field_names.inverse[self.y_axis.currentText()][0],
                 'on': self.on.checkState(),
                 'points': self.points.checkState(),
                 'line': self.line.checkState(),
                 'freqs': self.freqs.selected_items(),
             }
-        return
+        return None
 
 
 class GraphTab(QWidget):

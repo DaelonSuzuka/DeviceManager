@@ -1,3 +1,4 @@
+import json
 from codex import DeviceManager
 from qtstrap import *
 from qtstrap import QThread, QWidget, QProgressBar, PersistentTabWidget, CVBoxLayout
@@ -7,6 +8,7 @@ from plugins.widgets import *
 from .constants import *
 from .graph_tab import GraphTab
 from .results_tab import ResultsTab
+from .plan_tab import PlanTab
 from .run_tab import RunTab
 from .worker import CalibrationWorker
 
@@ -35,6 +37,7 @@ class CalibrationApp(QWidget):
         self.progress = QProgressBar()
         self.worker.updated.connect(self.progress.setValue)
 
+        self.plans = PlanTab()
         self.graphs = GraphTab()
         self.setup = RunTab()
         self.setup.start.clicked.connect(self.start_worker)
@@ -42,7 +45,13 @@ class CalibrationApp(QWidget):
 
         self.results_tab = ResultsTab()
 
-        tabs = {'Run': self.setup, 'results': self.results_tab, 'graphs': self.graphs}
+        tabs = {
+            'Plan': self.plans,
+            'Run': self.setup,
+            'results': self.results_tab,
+            'graphs': self.graphs,
+        }
+
         self.tabs = PersistentTabWidget('calibration_tabs', tabs=tabs)
 
         with CVBoxLayout(self) as layout:
@@ -56,7 +65,9 @@ class CalibrationApp(QWidget):
         return True
 
     def start_worker(self):
-        self.worker.start(self.setup.get_script())
+        plan = self.setup.get_plan()
+
+        self.worker.start(plan)
 
     def worker_started(self, steps):
         self.progress.setMaximum(steps)

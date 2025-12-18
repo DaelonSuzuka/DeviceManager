@@ -1,6 +1,7 @@
+import json
 from qtstrap import *
 from codex import DeviceManager
-from .constants import *
+from .constants import freqs, powers, antennas
 from plugins.widgets import *
 
 
@@ -8,16 +9,25 @@ from plugins.widgets import *
 class RunTab(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent=parent)
-        
+
         self.target = QComboBox()
         self.master = QComboBox()
 
         self.start = QPushButton('Start')
         self.stop = QPushButton('Stop', enabled=False)
 
-        self.script = {'freqs': [], 'powers': []}
-        self.freqs = PersistentListWidget('cal_freqs', items=freqs, selectionMode=QAbstractItemView.ExtendedSelection)
-        self.powers = PersistentListWidget('cal_powers', items=powers, selectionMode=QAbstractItemView.ExtendedSelection)
+        mode = QAbstractItemView.SelectionMode.ExtendedSelection
+        self.freqs = PersistentListWidget('cal_freqs', items=freqs, selectionMode=mode)
+        self.powers = PersistentListWidget('cal_powers', items=powers, selectionMode=mode)
+        self.antennas = PersistentListWidget('cal_antennas', items=antennas, selectionMode=mode)
+
+        self.plans = {}
+
+        for plan_file in sorted(Path('./plans').glob('*.json')):
+            plan = json.loads(plan_file.read_text())
+            self.plans[plan['name']] = plan
+
+        self.plan_list = PersistentListWidget('cal_plan', items=self.plans.keys())
 
         with CHBoxLayout(self) as layout:
             with layout.vbox():
@@ -31,16 +41,15 @@ class RunTab(QWidget):
                 with layout.hbox():
                     layout.add(self.start)
                     layout.add(self.stop)
-                layout.add(QLabel('Freqs'))
-                layout.add(self.freqs)
-                layout.add(QLabel('Powers'))
-                layout.add(self.powers)
+                layout.add(QLabel('Plan'))
+                layout.add(self.plan_list)
+                layout.add(QLabel(), 1)
             layout.add(QLabel(), 1)
 
-    def get_script(self):
-        self.script['freqs'] = [f.text() for f in self.freqs.selectedItems()]
-        self.script['powers'] = [p.text() for p in self.powers.selectedItems()]
-        return self.script
+    def get_plan(self):
+        plan_name = self.plan_list.selectedItems()[0].text()
+
+        return self.plans[plan_name]
 
     def device_added(self, device):
         self.target.clear()

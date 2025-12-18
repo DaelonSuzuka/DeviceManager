@@ -36,6 +36,12 @@ powers = [
     '190',
     '200',
 ]
+antennas = [
+    1,
+    2,
+    3,
+]
+
 data_fields = [
     'm_fwd',
     'm_rev',
