@@ -4,11 +4,11 @@ from qtstrap import *
 
 class RadioBuffer:
     def __init__(self):
-        self.buffer = ""
+        self.buffer = ''
         self.depth = 0
 
     def reset(self):
-        self.buffer = ""
+        self.buffer = ''
         self.depth = 0
 
     def insert_char(self, c):
@@ -29,8 +29,8 @@ class Signals(QObject):
 
 
 class FT991(SerialDevice):
-    profile_name = "FT-991"
-    modes = ["LSB","USB","CW","FM","AM","CWR","FSR"]
+    profile_name = 'FT-991'
+    modes = ['LSB', 'USB', 'CW', 'FM', 'AM', 'CWR', 'FSR']
     max_power_level = 100
     min_power_level = 5
 
@@ -44,29 +44,29 @@ class FT991(SerialDevice):
         except AttributeError:
             pass
 
-        self.modes = ["", "LSB", "USB", "CW", "FM", "AM", "CWR", "", "FSR"]
+        self.modes = ['', 'LSB', 'USB', 'CW', 'FM', 'AM', 'CWR', '', 'FSR']
 
         self.message_table = {
-            'PC': lambda s: self.signals.power.emit(s.lstrip("0")),
-            'FA': lambda s: self.signals.frequency.emit(s.lstrip("0")),
+            'PC': lambda s: self.signals.power.emit(s.lstrip('0')),
+            'FA': lambda s: self.signals.frequency.emit(s.lstrip('0')),
             'MD': lambda s: self.signals.mode.emit(self.modes[int(s)]),
         }
 
         self.power = 0
-        self.signals.power.connect(lambda s: self.__setattr__("power", int(s)))
-        self.frequency = ""
-        self.signals.frequency.connect(lambda s: self.__setattr__("frequency", s))
+        self.signals.power.connect(lambda s: self.__setattr__('power', int(s)))
+        self.frequency = ''
+        self.signals.frequency.connect(lambda s: self.__setattr__('frequency', s))
 
         self.check_id()
         self.check_id()
-    
+
     def send(self, string):
         # append ";" to every command, so we don't have to keep repeating it
         string += ';'
         super().send(string)
 
     def receive(self, string):
-        self.log.debug(f"({self.port}:{self.__class__.__name__}) RX: {string}")
+        self.log.debug(f'({self.port}:{self.__class__.__name__}) RX: {string}')
 
         key = string[:2]
         value = string[2:-1]
@@ -81,7 +81,7 @@ class FT991(SerialDevice):
         super().close()
 
     def check_id(self):
-        self.send("ID")
+        self.send('ID')
 
     def toggle_key(self, state):
         if state:
@@ -90,32 +90,32 @@ class FT991(SerialDevice):
             self.unkey()
 
     def key(self):
-        self.send("TX0")
+        self.send('TX0')
 
     def unkey(self):
-        self.send("RX")
+        self.send('RX')
 
     def set_mode(self, mode):
-        self.send("MD" + str(self.modes.index(mode)))
+        self.send('MD' + str(self.modes.index(mode)))
         self.get_mode()
 
     def get_mode(self):
-        self.send("MD")
+        self.send('MD')
 
     def band_up(self):
-        self.send("BU")
+        self.send('BU')
         self.get_vfoA_frequency()
 
     def band_down(self):
-        self.send("BD")
+        self.send('BD')
         self.get_vfoA_frequency()
 
     def set_vfoA_frequency(self, frequency):
-        self.send("FA" + str(frequency).rjust(11, '0'))
+        self.send('FA' + str(frequency).rjust(11, '0'))
         self.get_vfoA_frequency()
 
     def get_vfoA_frequency(self):
-        self.send("FA")
+        self.send('FA')
 
     def increase_power_level(self):
         self.set_power_level(self.power + 5)
@@ -125,34 +125,42 @@ class FT991(SerialDevice):
 
     def set_power_level(self, power):
         power = int(power)
-        # valid power settings are multiples of 5, between 5 and 200
-        if (power > self.max_power_level) or (power < min_power_level) or (power % 5 != 0):
+        # valid power settings are multiples of 1, between 5 and 100
+        if (power > self.max_power_level) or (power < self.min_power_level):
             return
 
-        command = "PC" + str(power).rjust(3, '0')
+        command = 'PC' + str(power).rjust(3, '0')
         self.send(command)
         self.get_power_level()
 
     def get_power_level(self):
-        self.send("PC")
+        self.send('PC')
 
 
 class FT991Responder:
     def __init__(self):
         self.table = {
-            "ID": "ID020;",
-            "PC": self.pc,
-            "FA": self.fa,
-            "MD": self.md,
-            "BU": self.bu,
-            "BD": self.bd,
+            'ID': 'ID020;',
+            'PC': self.pc,
+            'FA': self.fa,
+            'MD': self.md,
+            'BU': self.bu,
+            'BD': self.bd,
         }
         self.power = 5
         self.frequency = 14000000
         self.mode = 3
         self.freqs = [
-            1800000, 3500000, 7000000, 10100000, 14000000,
-            18068000, 21000000, 24890000, 28000000, 50000000,
+            1800000,
+            3500000,
+            7000000,
+            10100000,
+            14000000,
+            18068000,
+            21000000,
+            24890000,
+            28000000,
+            50000000,
         ]
 
     def respond(self, string):
@@ -162,36 +170,36 @@ class FT991Responder:
                 return self.table[key](string)
             else:
                 return self.table[key]
-                
-        return ""
+
+        return ''
 
     def pc(self, string):
-        if string == "PC;":
-            return f"PC{str(self.power).rjust(3, '0')};"
-        
+        if string == 'PC;':
+            return f'PC{str(self.power).rjust(3, "0")};'
+
         self.power = int(string[2:-1].lstrip('0'))
-        return ""
+        return ''
 
     def fa(self, string):
-        if string == "FA;":
-            return f"FA{str(self.frequency).rjust(11, '0')};"
+        if string == 'FA;':
+            return f'FA{str(self.frequency).rjust(11, "0")};'
 
         self.frequency = int(string[2:-1].lstrip('0'))
-        return ""
+        return ''
 
     def md(self, string):
-        if string == "MD;":
-            return f"MD{self.mode};"
-        
+        if string == 'MD;':
+            return f'MD{self.mode};'
+
         self.mode = int(string[2:-1])
-        return ""
-        
+        return ''
+
     def bu(self, string):
         i = self.freqs.index(self.frequency)
         self.frequency = self.freqs[i + 1]
-        return ""
+        return ''
 
     def bd(self, string):
         i = self.freqs.index(self.frequency)
         self.frequency = self.freqs[i - 1]
-        return ""
+        return ''
