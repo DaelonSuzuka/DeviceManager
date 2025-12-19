@@ -58,6 +58,8 @@ class DataQueue:
         result = {
             '_reject_count': self.reject_count,
             'time': self.time.time_since(),
+            'freq': '',
+            'power': '',
         }
         raw = {}
 
@@ -87,7 +89,6 @@ class CalibrationWorker(QObject):
         self.meter: Alpha4510A
         self.radio: TS480
         self.target: CalibrationTarget
-        self.target_description = {}
 
         self.timer = QTimer()
         self.timer.timeout.connect(lambda: self.update())
@@ -183,14 +184,11 @@ class CalibrationWorker(QObject):
         self.final = {}
         plan = deepcopy(self.plan)
         plan.pop('points')
+        self.final['device'] = self.target.description
         self.final['plan'] = plan
         self.final['data'] = deepcopy(self.results)
-        self.final['device'] = {}
-        self.target_description = {}
 
-        # with open('calibration.json', 'w') as f:
-        #     json.dump(self.final, f, indent=4)
-        with open(f'results/{self.start_time.strftime("%Y%m%d-%H%M%S")}_{plan["name"]}.json', 'w') as f:
+        with open(f'results/{self.start_time.strftime("%Y%m%d-%H%M%S")}_{self.target.description['product_name']}_{plan["name"]}.json', 'w') as f:
             json.dump(self.final, f, indent=4)
 
         self.finished.emit(self.final)
