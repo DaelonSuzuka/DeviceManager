@@ -102,9 +102,9 @@ class ResultsTab(QWidget):
         header.append('polynomial_t reverseCalibrationTable[NUM_OF_BANDS] = {\r\n')
         for band in bands:
             header.append('    {')
-            header.append(str(polys['fwd'][band]['a']) + ', ')
-            header.append(str(polys['fwd'][band]['b']) + ', ')
-            header.append(str(polys['fwd'][band]['c']))
+            header.append(str(polys['rev'][band]['a']) + ', ')
+            header.append(str(polys['rev'][band]['b']) + ', ')
+            header.append(str(polys['rev'][band]['c']))
             header.append('},')
         header.append('};\r\n\r\n')
 
