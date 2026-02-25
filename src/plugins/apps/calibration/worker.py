@@ -168,6 +168,7 @@ class CalibrationWorker(QObject):
         self.radio.set_power_level(int(self.points[self.current_point].power))
         self.radio.key()
         self.data.clear()
+        self.target.enable_rf_updates()
 
     @Slot()
     def stop(self):
@@ -178,6 +179,7 @@ class CalibrationWorker(QObject):
 
         if self.target:
             self.target.send('\03')
+            self.target.disable_rf_updates()
 
         self.stopped.emit()
 

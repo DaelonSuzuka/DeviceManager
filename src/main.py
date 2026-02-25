@@ -1,3 +1,9 @@
+from beartype import BeartypeConf
+from beartype.claw import beartype_package
+
+beartype_package('src', conf=BeartypeConf(violation_type=UserWarning))
+
+
 from application import Application
 from main_window import MainWindow
 

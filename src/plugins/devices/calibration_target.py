@@ -49,6 +49,12 @@ class CalibrationTarget(JudiStandardMixin, SerialDevice):
         self.message_tree.merge(self.signals.message_tree)
         self.message_tree.merge(self.common_message_tree)
 
+    def enable_rf_updates(self):
+        self.send({ "request": "enable_updates" })
+        
+    def disable_rf_updates(self):
+        self.send({ "request": "disable_updates" })
+
     @property
     def description(self):
         return {
