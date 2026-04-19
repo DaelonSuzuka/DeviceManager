@@ -33,14 +33,14 @@ def disconected(self):  # missing 'n'
 The `@DeviceManager.subscribe_to` decorator looks for `disconnected` by name — this callback never fires.
 **Fix:** Rename to `disconnected`.
 
-### BUG-4: `device_removed` references undefined `device` variable
+### BUG-4: `device_removed` references undefined `device` variable — FALSE ALARM
 **File:** `src/plugins/apps/calibration/run_tab.py`
 ```python
 def device_removed(self, guid):
     self.target.clear()
-    self.target.addItems(device.title for _, device in self.devices.items())  # 'device' from outer scope?
+    self.target.addItems(device.title for _, device in self.devices.items())
 ```
-**Fix:** This iterates `self.devices.items()` correctly but uses a confusing variable name. The comprehension variable shadows — should be `for _, dev in self.devices.items()` with `dev.title`.
+The `device` in `device.title` is the comprehension loop variable from `for _, device in self.devices.items()`, not an undefined reference. Confusing naming (shadows the unused `device` parameter in `device_added`) but works correctly.
 
 ### BUG-5: `disconnected` iterates dict keys instead of values — ✅ FIXED
 **File:** `src/plugins/widgets/phase_tuner_info.py`
@@ -51,13 +51,9 @@ def disconnected(self, guid):
 ```
 **Fix:** `for field in self.fields.values()`
 
-### BUG-6: SW100 rx/tx antenna swap
-**File:** `src/plugins/widgets/sw100_controls.py`
-```python
-self.rx.clicked.connect(lambda: device.set_antenna("tx"))  # rx sends tx
-self.tx.clicked.connect(lambda: device.set_antenna("rx"))  # tx sends rx
-```
-**Fix:** Swap the string literals.
+### BUG-6: SW100 rx/tx antenna swap — ✅ FIXED (removed)
+**File:** `src/plugins/widgets/sw100_controls.py` (deleted)
+The SW100 is a dead project. Removed device profile (`sw100.py`), widget (`sw100_controls.py`), and the dead `manual_tuner.py` that referenced it.
 
 ### BUG-7: Bogus type annotations — attributes never initialized
 **Files:** `meter_test/worker.py`, `calibration/worker.py`
@@ -91,9 +87,9 @@ self.setWidget(QWidget(layout=grid))  # QWidget has no setWidget method
 
 ## Moderate (Logic/Wrong Behavior)
 
-### BUG-11: ManualTuner class not discoverable
-**File:** `src/plugins/apps/manual_tuner.py`
-Class is named `ManualTuner`, not `ManualTunerApp`. The `apps/__init__.py` filters for `endswith('App')` — this class is invisible and the tab never appears.
+### BUG-11: ManualTuner class not discoverable — ✅ FIXED (removed)
+**File:** `src/plugins/apps/manual_tuner.py` (deleted)
+Dead app. Class was named `ManualTuner` not `ManualTunerApp`, so invisible to plugin discovery. Removed entirely.
 
 ### BUG-12: `device_removed` never clears stale signal references
 **Files:** `servitor.py` (ResultsInfo), `tunermon.py`, `diagnostics.py`
