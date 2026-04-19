@@ -3,7 +3,7 @@ import json
 
 
 # name = 'plans/forward_600w.json'
-name = 'plans/forward_1000w.json'
+name = 'forward_1000w.json'
 
 with open(name) as f:
     master = json.loads(f.read())

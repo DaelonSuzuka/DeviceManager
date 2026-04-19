@@ -1,0 +1,40 @@
+{
+    "device": {
+        "profile_name": "CalibrationTarget",
+        "guid": "41817008006141144000ffff",
+        "port": "/dev/ttyUSB1",
+        "title": "CalibrationTarget (/dev/ttyUSB1) <41817008006141144000ffff>",
+        "product_name": "AT-1000ProII",
+        "serial_number": "41817008006141144000ffff"
+    },
+    "plan": {
+        "name": "reverse",
+        "size": 80,
+        "freqs": [
+            "01800000",
+            "03500000",
+            "07000000",
+            "10100000",
+            "14000000",
+            "18068000",
+            "21000000",
+            "24890000",
+            "28000000",
+            "50000000"
+        ],
+        "powers": [
+            "005",
+            "010",
+            "015",
+            "020",
+            "025",
+            "030",
+            "040",
+            "050"
+        ],
+        "ants": [
+            1
+        ]
+    },
+    "data": []
+}

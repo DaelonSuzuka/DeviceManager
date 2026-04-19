@@ -1,0 +1,30 @@
+{
+    "device": {
+        "profile_name": "CalibrationTarget",
+        "guid": "41817008006141144000ffff",
+        "port": "/dev/ttyUSB1",
+        "title": "CalibrationTarget (/dev/ttyUSB1) <41817008006141144000ffff>",
+        "product_name": "AT-1000ProII",
+        "serial_number": "41817008006141144000ffff"
+    },
+    "plan": {
+        "name": "forward_1000w_01800000",
+        "size": 120,
+        "freqs": [
+            "01800000"
+        ],
+        "powers": [
+            "010",
+            "020",
+            "030",
+            "040",
+            "050",
+            "060",
+            "070"
+        ],
+        "ants": [
+            1
+        ]
+    },
+    "data": []
+}
