@@ -15,7 +15,9 @@ class Point:
 
 
 class DataQueue:
-    def __init__(self, keys, stabilize={}, maxlen=10):
+    def __init__(self, keys, stabilize: dict | None = None, maxlen=10):
+        if stabilize is None:
+            stabilize = {}
         self.stabilize = stabilize
         self.reject_count = 0
         self.time = TimeStamp()

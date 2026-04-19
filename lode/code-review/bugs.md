@@ -70,7 +70,7 @@ Before `device_added` fires, accessing `self.switch` raises `AttributeError`.
 Both define `class RelayWorker`. Dynamic import in `apps/__init__.py` hoists both into the `plugins.apps` namespace — the second silently overwrites the first. However, both apps use relative imports (`from .worker import RelayWorker`) to get their own version, so there's no runtime failure. Just a confusing name — meter_test's worker should be `MeterWorker`.
 **Fix:** Rename meter_test's worker to `MeterWorker`.
 
-### BUG-9: Mutable default argument in DataQueue (3 copies)
+### BUG-9: Mutable default argument in DataQueue (3 copies) — ✅ FIXED
 **Files:** All three `worker.py` files
 ```python
 def get_data(self, stabilize={}):  # shared across ALL calls using default
