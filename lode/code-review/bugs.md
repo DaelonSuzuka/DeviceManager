@@ -55,7 +55,7 @@ def disconnected(self, guid):
 **File:** `src/plugins/widgets/sw100_controls.py` (deleted)
 The SW100 is a dead project. Removed device profile (`sw100.py`), widget (`sw100_controls.py`), and the dead `manual_tuner.py` that referenced it.
 
-### BUG-7: Bogus type annotations — attributes never initialized
+### BUG-7: Bogus type annotations — attributes never initialized — ✅ FIXED
 **Files:** `meter_test/worker.py`, `calibration/worker.py`
 ```python
 self.switch: DTS6     # This is an EXPRESSION, not an assignment

@@ -85,10 +85,10 @@ class CalibrationWorker(QObject):
 
         self.start_time = datetime.now()
 
-        self.switch: DTS6
-        self.meter: Alpha4510A
-        self.radio: TS480
-        self.target: CalibrationTarget
+        self.switch: DTS6 | None = None
+        self.meter: Alpha4510A | None = None
+        self.radio: TS480 | None = None
+        self.target: CalibrationTarget | None = None
 
         self.timer = QTimer()
         self.timer.timeout.connect(lambda: self.update())

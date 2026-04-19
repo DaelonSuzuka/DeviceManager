@@ -81,10 +81,10 @@ class MeterWorker(QObject):
 
         self.log = logging.getLogger(__name__)
 
-        self.switch: DTS6
-        self.meter: Alpha4510A
-        self.radio: TS480
-        self.target: MC200
+        self.switch: DTS6 | None = None
+        self.meter: Alpha4510A | None = None
+        self.radio: TS480 | None = None
+        self.target: MC200 | None = None
 
         self.timer = QTimer()
         self.timer.timeout.connect(lambda: self.update())
