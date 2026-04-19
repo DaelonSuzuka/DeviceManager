@@ -120,8 +120,8 @@ class CalibrationWorker(QObject):
         self.data['m_fwd'].append(float(rf_data.get('forward', 0.0)))
         self.data['m_rev'].append(float(rf_data.get('reverse', 0.0)))
         self.data['m_swr'].append(float(rf_data.get('swr', 0.0)))
-        self.data['m_freq'].append(float(rf_data.get('temperature', 0.0)))
-        self.data['m_temp'].append(int(rf_data.get('frequency', 0)))
+        self.data['m_freq'].append(int(rf_data.get('frequency', 0)))
+        self.data['m_temp'].append(float(rf_data.get('temperature', 0.0)))
 
     def target_rf_received(self, rf_data):
         self.data['t_fwd_volts'].append(float(rf_data.get('fwdV', 0.0)))

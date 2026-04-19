@@ -46,5 +46,5 @@ class PhaseTunerInfo(QWidget):
         device.get_relays()
 
     def disconnected(self, guid):
-        for field in self.fields:
+        for field in self.fields.values():
             field.setText('?')

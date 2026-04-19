@@ -26,7 +26,7 @@ class RadioModeComboBox(QComboBox):
         self.clear()
         self.addItems([m for m in device.modes if m != ""])
 
-    def disconected(self):
+    def disconnected(self):
         self.clear()
         self.addItem("Mode")
 

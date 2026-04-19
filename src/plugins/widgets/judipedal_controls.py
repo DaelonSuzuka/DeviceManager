@@ -9,16 +9,16 @@ class JudiPedalsControls(QWidget):
         self.one = QPushButton(checkable=True)
         self.two = QPushButton(checkable=True)
         self.three = QPushButton(checkable=True)
-        self.foud = QPushButton(checkable=True)
+        self.four = QPushButton(checkable=True)
         
         layout = QHBoxLayout()
 
         layout.addWidget(self.one)
         layout.addWidget(self.two)
         layout.addWidget(self.three)
-        layout.addWidget(self.foud)
+        layout.addWidget(self.four)
 
-        self.setWidget(QWidget(layout=layout))
+        self.setLayout(layout)
 
     def connected(self, device):
         device.signals.button_pressed.connect(self.button_pressed)
@@ -32,7 +32,7 @@ class JudiPedalsControls(QWidget):
         if button == '3':
             self.three.setChecked(True)
         if button == '4':
-            self.foud.setChecked(True)
+            self.four.setChecked(True)
 
     def button_released(self, button):
         if button == '1':
@@ -42,4 +42,4 @@ class JudiPedalsControls(QWidget):
         if button == '3':
             self.three.setChecked(False)
         if button == '4':
-            self.foud.setChecked(False)
+            self.four.setChecked(False)

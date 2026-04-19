@@ -20,7 +20,7 @@ class DiagnosticApp(QWidget):
         self.connect = QPushButton("Connect", clicked=self.connect_clicked)
         self.tabs = QTabWidget()
         self.tabs.setTabsClosable(True)
-        self.tabs.tabCloseRequested.connect(self.cloae_tab)
+        self.tabs.tabCloseRequested.connect(self.close_tab)
 
         with CHBoxLayout(self) as layout:
             with layout.vbox(1):
@@ -37,7 +37,7 @@ class DiagnosticApp(QWidget):
             device.connect_monitor(monitor)
             self.tabs.addTab(monitor, f'{device.profile_name} <{device.port.split("?")[-1]}>')
 
-    def cloae_tab(self, index):
+    def close_tab(self, index):
         self.tabs.widget(index).deleteLater()
         self.tabs.removeTab(index)
     

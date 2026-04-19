@@ -24,7 +24,7 @@ class SW4UWidget(QWidget):
         grid.addWidget(self.auto_btns, 0, 2, 1, 2)
         grid.addWidget(self.ant_btns, 1, 0, 1, 3)        
         
-        self.setWidget(QWidget(layout=grid))
+        self.setLayout(grid)
 
     def connected(self, device):
         device.signals.antenna.connect(self.ant_btns.select)

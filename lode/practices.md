@@ -32,6 +32,15 @@
 - UDP discovery on port 7755 broadcasts hostname + judi_remote_port
 - Remote devices appear as `RemoteSerial:<address>:43000/link?<port>` proxy devices
 
+## Known Issues (from code review)
+- See [code-review/bugs.md](code-review/bugs.md) for confirmed bugs
+- See [code-review/architecture-issues.md](code-review/architecture-issues.md) for design problems
+- See [code-review/modernization.md](code-review/modernization.md) for modernization opportunities
+- Bare `except: pass` in plugin_loader.py, device_server.py, device_client.py — must use specific exceptions
+- Mutable default args (`stabilize={}`) in all three DataQueue copies
+- m_freq/m_temp data swap bug in all three worker.py files (calibration, relay_test, meter_test)
+- `from qtstrap import *` wildcard imports in 77+ files — no static analysis possible
+
 ## Build & Run
 - Run: `make run` or `uv run src/main.py`
 - Uses `uv` workspace with `qtstrap` and `codex-engine-pyqt` as local members

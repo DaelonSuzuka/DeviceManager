@@ -14,8 +14,14 @@ lode/
 ├── plugins/
 │   ├── summary.md          # Plugin ecosystem overview
 │   ├── devices.md          # Device profiles and JUDI protocol
-│   └── apps.md             # App tabs and UI plugins
-└── networking/
-    ├── summary.md          # Network architecture overview
-    └── discovery.md        # UDP discovery and device sharing
+│   ├── apps.md             # App tabs and UI plugins
+│   └── calibration.md      # Calibration system: plans, results, polynomial fitting
+├── networking/
+│   ├── summary.md          # Network architecture overview
+│   └── discovery.md        # UDP discovery and device sharing
+└── code-review/
+    ├── summary.md          # Review overview, area grades, attack order
+    ├── bugs.md             # 18 confirmed runtime bugs (crashes, data corruption, typos)
+    ├── architecture-issues.md  # Design and structural problems
+    └── modernization.md   # Type annotations, style, Python upgrade opportunities
 ```
