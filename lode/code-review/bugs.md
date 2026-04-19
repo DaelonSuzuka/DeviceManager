@@ -68,10 +68,10 @@ self.meter: Alpha4510A  # self.switch is never set to any value
 Before `device_added` fires, accessing `self.switch` raises `AttributeError`.
 **Fix:** `self.switch: DTS6 | None = None` (and same for all others).
 
-### BUG-8: `RelayWorker` name collision between meter_test and relay_test
+### BUG-8: `RelayWorker` name collision between meter_test and relay_test — ✅ FIXED
 **Files:** `src/plugins/apps/meter_test/worker.py`, `relay_test/worker.py`
 
-Both define `class RelayWorker`. Dynamic import in `apps/__init__.py` hoists both into the same namespace — the second silently overwrites the first.
+Both define `class RelayWorker`. Dynamic import in `apps/__init__.py` hoists both into the `plugins.apps` namespace — the second silently overwrites the first. However, both apps use relative imports (`from .worker import RelayWorker`) to get their own version, so there's no runtime failure. Just a confusing name — meter_test's worker should be `MeterWorker`.
 **Fix:** Rename meter_test's worker to `MeterWorker`.
 
 ### BUG-9: Mutable default argument in DataQueue (3 copies)

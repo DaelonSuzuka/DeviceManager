@@ -16,7 +16,7 @@ from qtstrap import (
 from qtstrap.extras.settings_model import SettingsModel
 from codex import DeviceManager
 from plugins.widgets import *
-from .worker import RelayWorker
+from .worker import MeterWorker
 import logging
 
 
@@ -161,7 +161,7 @@ class MeterTestApp(QWidget):
         self.controls.stop.clicked.connect(self.stop_worker)
 
         self.thread = QThread()
-        self.worker = RelayWorker()
+        self.worker = MeterWorker()
         self.worker.moveToThread(self.thread)
         self.thread.start()
         self.worker.started.connect(self.controls.started)

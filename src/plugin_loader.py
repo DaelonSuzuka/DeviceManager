@@ -1,14 +1,13 @@
 from qtstrap import *
 from pathlib import Path
-import json
 import importlib
+import logging
 import sys
 import os
-import codex
-import zipimport
 
 
 plugin_folder = OPTIONS.APPLICATION_PATH / 'plugins'
+log = logging.getLogger(__name__)
 
 
 @singleton
@@ -53,5 +52,5 @@ class Plugins():
             try:
                 module = importlib.import_module(plugin_name)
                 self._plugins[plugin_name] = module
-            except:
-                pass
+            except Exception as e:
+                log.error(f'Failed to load plugin {plugin_name}: {e}')

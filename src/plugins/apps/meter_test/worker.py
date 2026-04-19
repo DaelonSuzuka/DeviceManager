@@ -70,7 +70,7 @@ class DataQueue:
 
 
 @DeviceManager.subscribe
-class RelayWorker(QObject):
+class MeterWorker(QObject):
     started = Signal(int)
     stopped = Signal()
     updated = Signal(int)

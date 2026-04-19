@@ -1,14 +1,27 @@
 # Plugin System
 
+## Current State
+
+The `Plugins` singleton (`src/plugin_loader.py`) was borrowed from Stagehand and simplified. It currently walks `src/plugins/` for directories containing `plugin.json`, imports them, and also scans for `.zip` files. Some Stagehand cargo remains (zip support, `plugin.json` markers, `packages/` sys.path).
+
+The `plugin.json` files in this repo are mostly empty (presence markers only). The stomp4/stomp5 `plugin.json` files have metadata but it's never read.
+
+## Known Issues
+
+- `__getattr__` raises `KeyError` instead of `AttributeError` (breaks `hasattr()`)
+- Dead imports removed in recent cleanup; `except: pass` replaced with logging
+- `_plugins = {}` is class-level mutable (works due to `@singleton`, not testable)
+
+## Roadmap
+
+The plugin loader should be extracted into a standalone package. The proper place to develop it is **Stagehand**, which has the real requirements (user-provided plugins, zipped packages, metadata). Once tested and packaged there, port the clean version back here.
+
 ## Discovery & Loading
 
-The `Plugins` singleton (`src/plugin_loader.py`) discovers plugins at startup:
-
 1. Walk `src/plugins/` for directories containing `plugin.json`
-2. For each directory, compute module name from relative path (e.g., `plugins.devices.at600proII`)
-3. Add any `packages/` subdirectory to `sys.path` (for bundled deps)
-4. Import the module via `importlib.import_module()`
-5. Also scan for `.zip` files and load as zip imports
+2. Add any `packages/` subdirectory to `sys.path` (for bundled deps)
+3. Import the module via `importlib.import_module()`
+4. Also scan for `.zip` files and load as zip imports
 
 ## Plugin Types
 

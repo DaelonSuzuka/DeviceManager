@@ -95,8 +95,11 @@ Only used in `alpha4510a_info.py` / `servitor.py` ResultsInfo. An indirection la
 
 ## `Plugins` Singleton Issues
 
-- `_plugins = {}` is a class-level mutable — shared across instances if singleton is ever broken
-- `__getattr__` raises `KeyError` (see BUG-13)
-- `sys.path.append` without duplicate guards — path grows indefinitely
-- `zipimport`, `json`, `codex` imported but never used
+- `__getattr__` raises `KeyError` (see BUG-13) — still unfixed
+- `_plugins = {}` is class-level mutable — works due to `@singleton`, not testable
+- `sys.path.append` without duplicate guards — non-issue since process restarts clear it
+- Dead imports (`json`, `codex`, `zipimport`) — removed in recent cleanup
+- `except: pass` — replaced with `except Exception as e:` + logging
 - String manipulation for module names is fragile (doesn't use `Path.stem` or `removesuffix`)
+
+**Roadmap:** Extract plugin loader into standalone package. Develop in Stagehand (which has real requirements for user plugins, zips, metadata), then port back here.
