@@ -1,0 +1,21 @@
+# Terminology
+
+- **LDG** — LDG Electronics, manufacturer of amateur radio antenna tuners
+- **JUDI** — JUDI Standard: JSON-based protocol for device communication over serial. Devices send JSON messages; the `message_tree` routes fields to Qt Signals
+- **JudiStandardMixin** — Mixin from `codex` providing standard JUDI message parsing, `common_message_tree`, and `send()` method
+- **SerialDevice** — Base class from `codex` for serial-connected devices. Subclassed by each device plugin
+- **profile_name** — Unique string identifier for a device type (e.g., `"AT-600ProII"`). Used for auto-detection and device instantiation
+- **message_tree** — Nested dict mapping JSON message keys to Qt Signal emit callbacks. Merged in device `__init__`
+- **DeviceManager** — Singleton from `codex` that tracks connected devices, provides subscription via `@DeviceManager.subscribe`, and emits add/remove signals
+- **Plugin** — A directory under `src/plugins/` containing `plugin.json`. Loaded at runtime by `PluginLoader`
+- **App** — A QWidget subclass ending with `App` (e.g., `ServitorApp`). Auto-discovered and displayed as tabs in MainWindow
+- **Plan** — JSON file in `plans/` defining a measurement sweep: antenna × frequency × power combinations
+- **Result** — Timestamped JSON file in `results/` storing measurement outcomes from a plan execution
+- **Servitor** — Primary app tab for radio/tuner control: radio power, band selection, tuning buttons, key control
+- **TunerMon** — App tab that plots tuning relay data (caps vs inds) using pyqtgraph
+- **DiscoveryService** — UDP beacon system on port 7755 that advertises hosts and detects other DeviceManager instances on the network
+- **DeviceServer** — WebSocket server on port 43000 that shares local devices with remote clients
+- **DeviceClient** — WebSocket client that connects to remote DeviceServers and creates local proxy devices
+- **RemoteSerial** — Port identifier prefix for devices that are accessed remotely via WebSocket rather than local serial
+- **qtstrap** — Shared workspace Qt utility library providing `BaseApplication`, `BaseMainWindow`, layout helpers, settings persistence, etc.
+- **codex** — `codex-engine-pyqt`: shared workspace library providing `DeviceManager`, `SerialDevice`, `JudiStandardMixin`, `DeviceControlsDockWidget`

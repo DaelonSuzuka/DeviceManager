@@ -23,3 +23,6 @@ log.db
 debug.log
 
 src/.portable
+
+# lode session scraps
+lode/tmp/
