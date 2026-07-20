@@ -1,5 +1,12 @@
 # App Plugins
 
+## Active vs. Historical
+
+Only two apps are actually in use: **Servitor** (the real-time control panel) and
+**Calibration** (the calibration runner). The rest are historical one-shot tools that
+either accomplished their goal or dead-ended; they aren't hurting anything and are
+deliberately kept around. Don't invest in them, but don't feel obligated to remove them.
+
 ## Tab Architecture
 
 MainWindow creates a `PersistentTabWidget` populated with all discovered `*App` classes. ServitorApp is always first.
@@ -10,7 +17,6 @@ graph TD
     PTW --> SA[ServitorApp]
     PTW --> TM[TunerMonApp]
     PTW --> DA[DiagnosticsApp]
-    PTW --> MT[ManualTunerApp]
     PTW --> AA[AntennaSwitchesApp]
     PTW --> CA[CalibrationApp]
     PTW --> RA[RelayTestApp]
@@ -44,7 +50,6 @@ Plots tuning relay data in real-time:
 | App | Description |
 |-----|-------------|
 | Diagnostics | Device diagnostics |
-| Manual Tuner | Manual relay control interface |
 | Antenna Switches | Multi-antenna switching UI |
 | Calibration | Calibration workflows (has subdirectory `calibration/`) |
 | Relay Test | Relay testing tools (has subdirectory `relay_test/`) |

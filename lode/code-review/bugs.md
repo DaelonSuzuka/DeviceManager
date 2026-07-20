@@ -91,9 +91,16 @@ self.setWidget(QWidget(layout=grid))  # QWidget has no setWidget method
 **File:** `src/plugins/apps/manual_tuner.py` (deleted)
 Dead app. Class was named `ManualTuner` not `ManualTunerApp`, so invisible to plugin discovery. Removed entirely.
 
-### BUG-12: `device_removed` never clears stale signal references
+### BUG-12: `device_removed` never disconnects stale signal references
 **Files:** `servitor.py` (ResultsInfo), `tunermon.py`, `diagnostics.py`
-When a device is removed, signal connections are never disconnected. Stale signals can fire on removed devices.
+
+Only affects classes using `@DeviceManager.subscribe` (the all-devices variant). The `@DeviceManager.subscribe_to` decorator properly handles cleanup — it sets `self.device = None` and disables the widget. But `subscribe` classes that make manual signal connections beyond the decorator need to disconnect them in `device_removed`:
+
+- **Servitor ResultsInfo:** `self.meter.swr.connect(...)` is never disconnected, `self.meter` reference is never cleared
+- **TunerMon:** `device.signals.event.connect(self.event_received)` is never disconnected
+- **Diagnostics:** `device.connect_monitor(monitor)` creates orphaned tabs on device removal
+
+The decorator *does* pop the device from `self.devices` dict, so the device object may get garbage collected eventually — but explicit references like `self.meter` prevent that.
 
 ### BUG-13: `Plugins.__getattr__` raises KeyError
 **File:** `src/plugin_loader.py`
@@ -122,6 +129,22 @@ The list grows in memory but is never written back to QSettings after the initia
 ### BUG-17: `self.foud` typo in judipedal_controls — ✅ FIXED
 **File:** `src/plugins/widgets/judipedal_controls.py`
 Typo for `self.four` or `self.fourth`.
+
+### BUG-19: `AT600ProII.set_relays` builds malformed JSON for multi-field calls
+**File:** `src/plugins/devices/at600proII.py`
+```python
+def set_relays(self, caps=None, inds=None, z=None):
+    cmd = '{"command":{"set_relays":{'
+    if caps:
+        cmd += '"caps":%s' % (caps)
+    if inds:
+        cmd += '"inds":%s' % (inds)   # no comma separator!
+```
+Two defects: (1) no commas between fields — `set_relays(caps=5, inds=3)` produces
+`{"caps":5"inds":3}`, invalid JSON; (2) falsy-zero — `set_relays(caps=0)` omits the
+field entirely, so relays can't be explicitly zeroed. Works today only because callers
+pass a single nonzero field at a time (e.g. `set_relays(z=1)`).
+**Fix:** build a dict and `json.dumps` it, or use `is not None` checks + `','.join`.
 
 ### BUG-18: TOCTOU race in UDP datagram read
 **File:** `src/networking/discovery.py`

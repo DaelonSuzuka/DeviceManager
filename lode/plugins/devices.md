@@ -2,7 +2,21 @@
 
 ## JUDI Protocol
 
-All LDG tuners communicate over serial using JSON messages following the JUDI standard.
+All LDG tuners communicate over serial using JSON messages following the JUDI standard
+(JSON Universal Device Interface — spec: https://github.com/Codex-Engine/JUDI).
+
+The Codex-Engine GitHub org also hosts **ArduinoJUDI** (https://github.com/Codex-Engine/ArduinoJUDI),
+a single-header C++ firmware-side implementation (`judi.hpp`, built on ArduinoJson) for
+Arduino-class devices — possibly used by the operator's homemade JUDI hardware (unconfirmed).
+
+**LDG production firmware does NOT use ArduinoJUDI.** All LDG products run on PIC18
+microcontrollers, programmed in C (C++ won't compile there) — a whole ecosystem of shared
+firmware libraries; see [../architecture/pic18-ecosystem.md](../architecture/pic18-ecosystem.md).
+Their C JUDI implementation lives in the K42-System-Libraries submodule.
+
+**JUDI is currently dev tooling only** — retail products have no USB/serial port for
+customers, so it doesn't ship today (it could, if that ever became useful). Every device
+these profiles talk to is running a development/instrumented firmware build.
 
 ### Message Flow
 
@@ -49,6 +63,18 @@ class MyDevice(JudiStandardMixin, SerialDevice):
         self.send('{"command":{"action":"value"}}')
 ```
 
+## JUDI vs. Third-Party Protocol Adapters
+
+Codex is not JUDI-only — the filter system lets profiles speak any serial protocol.
+Non-JUDI adapters in the fleet (everything else is `JudiStandardMixin`):
+
+| Profile | Protocol |
+|---|---|
+| Alpha4510A | Native `$APW...*FF` CSV stream @38400, read-only (`DelimiterFilter`) |
+| TS-480 | Kenwood CAT (`;`-delimited 2-letter commands) |
+| Yaesu FT-891 / FT-991 | Yaesu CAT (written but never used) |
+| Korad KA3005P | Korad PSU protocol (`NullFilter`) |
+
 ## Registered Device Profiles
 
 | Profile Name | File | Description |
@@ -60,16 +86,16 @@ class MyDevice(JudiStandardMixin, SerialDevice):
 | RadioInterface | `radio_interface.py` | PTT/keying interface for radios |
 | DTS-4 / DTS-6 | `dts4.py` / `dts6.py` | Antenna switch units |
 | RF Sensor | `rf_sensor.py` | RF forward/reverse power sensor |
-| SW-100 / SW-4U | `sw100.py` / `sw4u.py` | Antenna switch |
+| SW-4U | `sw4u.py` | Antenna switch |
 | MC-200 | `mc200.py` | Match controller |
-| Calibration Target | `calibration_target.py` | Calibration reference |
+| Calibration Target | `calibration_target.py` | The DUT during calibration. Autodetects at **1 Mbaud** by product name — accepts AT-200ProII / AT-600ProII / AT-1000ProII handshakes |
 | Variable Dummy Load | `variable_dummy_load.py` | Adjustable load |
 | Variable Capacitor/Inductor | `variablecapacitor.py` / `variableinductor.py` | Manual C/L controls |
 | Phase Tuner | `phase_tuner.py` | Phase-matching tuner |
 | Yaesu FT-891 / FT-991 | `yaesuFT891.py` / `yaesuFT991.py` | Radio transceivers |
 | Korad KA3005P | `korad_KA3005P.py` | DC power supply |
 | JUDI Pedals | `judi_pedals.py` | Foot pedal controls |
-| JUDI nRF Bridge | `JUDI_nRF_bridge.py` | BLE-serial bridge |
+| JUDI nRF Bridge | `JUDI_nRF_bridge.py` | **Dead experiment** — attempted wireless (nRF) serial bridge; never worked. Kept per junk-drawer policy. (Class is named `DTS6` — copy-paste fossil) |
 | Protoboard | `protoboard.py` | Development board |
 | Kenwood TS-480 | `kenwood_ts480/` | HF transceiver |
 

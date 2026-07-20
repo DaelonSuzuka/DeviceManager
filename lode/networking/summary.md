@@ -1,5 +1,15 @@
 # Networking Summary
 
+## Status: working experiment, not in real use
+
+The whole networking layer was an experiment, enabled by an architectural observation:
+all serial traffic already flowed through one **narrow waist**, so instead of delivering
+byte sequences to the local app, they could be forwarded through a WebSocket. Two
+DeviceManager instances (desktop + bench mini-PC) would discover each other, handshake,
+and the bench's devices would appear on the desktop as if locally connected. **It worked,
+but turned out not to be very useful** — the operator's real remote workflow is a
+VS Code remote workspace on the mini-PC over SSH. Dormant, kept per junk-drawer policy.
+
 ## Overview
 
 DeviceManager supports sharing devices across the network so a remote instance can use locally-connected hardware.

@@ -1,7 +1,7 @@
 # Terminology
 
 - **LDG** — LDG Electronics, manufacturer of amateur radio antenna tuners
-- **JUDI** — JUDI Standard: JSON-based protocol for device communication over serial. Devices send JSON messages; the `message_tree` routes fields to Qt Signals
+- **JUDI** — JSON Universal Device Interface: a JSON-over-serial protocol specification written by the operator and used across most of their hardware projects. Spec published at https://github.com/Codex-Engine/JUDI — defines commands/requests/responses/updates, the mandatory `device_info` handshake, optional message IDs, and `locate`. Devices send JSON messages; the `message_tree` routes fields to Qt Signals
 - **JudiStandardMixin** — Mixin from `codex` providing standard JUDI message parsing, `common_message_tree`, and `send()` method
 - **SerialDevice** — Base class from `codex` for serial-connected devices. Subclassed by each device plugin
 - **profile_name** — Unique string identifier for a device type (e.g., `"AT-600ProII"`). Used for auto-detection and device instantiation
@@ -18,4 +18,6 @@
 - **DeviceClient** — WebSocket client that connects to remote DeviceServers and creates local proxy devices
 - **RemoteSerial** — Port identifier prefix for devices that are accessed remotely via WebSocket rather than local serial
 - **qtstrap** — Shared workspace Qt utility library providing `BaseApplication`, `BaseMainWindow`, layout helpers, settings persistence, etc.
-- **codex** — `codex-engine-pyqt`: shared workspace library providing `DeviceManager`, `SerialDevice`, `JudiStandardMixin`, `DeviceControlsDockWidget`
+- **codex** — `codex-engine-pyqt`: shared workspace library providing `DeviceManager`, `SerialDevice`, `JudiStandardMixin`, `DeviceControlsDockWidget`. A "universal message flow lifecycle translator": its job is translating between message formats and *application events*, not between formats. Shared with Stagehand; wherever it started, its current role evolved in this project, driven by the menagerie of serial devices here
+- **Stagehand** — The operator's Qt local task-automation app, originally built to control OBS camera switching with foot pedals. Shares codex, the plugin loader, and the Stomp pedal plugins with this project
+- **Stomp 4 / Stomp 5** — Operator-built JUDI foot pedal hardware ("JUDI pedals" refers to the same things). Foot control is a real workflow tool: keying the radio / switching antennas and bands by foot leaves both hands free during high-motion-count bench work
