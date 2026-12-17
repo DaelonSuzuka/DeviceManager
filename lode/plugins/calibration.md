@@ -1,3 +1,9 @@
+---
+type: domain
+summary: Calibration plans, RF rig, measurement provenance and modeling, including the AT-600 ADC probe.
+keywords: [calibration, Alpha4510A, TS-480, adc_probe, DataQueue]
+line-budget: exempt
+---
 # Calibration System
 
 ## Purpose
@@ -198,8 +204,26 @@ verify on the bench before removing; don't delete it casually.
    but the worker ignores them; antenna changes for reverse/check runs are a manual
    bench operation, not plan-driven.
 3. For each point: keys radio, waits for stabilization, collects 10 samples
-4. Rejects unstable samples (m_fwd >10%, m_rev >5%, t_fwd >10% variation)
+4. Gates on m_fwd (10%) and m_rev (5%); `t_fwd` is a dead key, deliberately not a gate.
 5. Stores mean + raw arrays per point in timestamped result JSON
+
+### adc_probe (diagnostic, not a fit input)
+
+Calibration → Run → `adc_probe` uses `adc_probe.py` instead of the normal worker.
+AT-600ProII 18F57K42 bench image only; use the TS-480HX barefoot into the matched
+load on DTS-6 port 1, bypass, auto tune off. Start RF off. The USB JUDI reply
+is top-level `adc32`, often without an ID, so only one request is outstanding.
+A valid idle reply is required before TX. Every point allows 350 ms to settle,
+then collects at least 24 bursts plus a stable 10-reading Alpha window. Timeout
+(750 ms per reply or 3 s per point) queues RX and stops; this needs a functioning
+Qt loop and CAT link, not a hardware interlock. Check PTT on disconnect.
+
+`results/*_adc_probe.json` stores `preflight`, `status`, `data[].adc32` (ordered
+bursts), and any interrupted keyed point under `partial`. Meter samples are
+per point, not synchronized one-to-one with bursts. Divide sums by 32: auto
+paths are mV, fixed 4.096 V paths nominal mV, `vdd` raw ADC counts; `gain4`
+and `rail` are counts, `acq` is ADACQL. The results pane shows paired differences
+rather than legacy fits. `uv run python test_adc_probe.py` uses dummy ports.
 
 ## Plan Types
 
@@ -219,8 +243,8 @@ verify on the bench before removing; don't delete it casually.
 |-------|-------------|--------|
 | freq, power | Test parameters | Plan |
 | m_fwd, m_rev, m_swr | Forward/Reverse watts, SWR | Alpha4510A meter |
-| m_freq | ⚠️ Actually **temperature** (bug) | Alpha4510A meter |
-| m_temp | ⚠️ Actually **frequency** (bug) | Alpha4510A meter |
+| m_freq | Frequency | Alpha4510A meter |
+| m_temp | Temperature | Alpha4510A meter |
 | t_fwd_volts, t_rev_volts | Raw ADC voltages | CalibrationTarget DUT |
 | t_mq | Match Quality | CalibrationTarget DUT |
 | t_fwd_watts, t_rev_watts | Computed power | CalibrationTarget DUT |

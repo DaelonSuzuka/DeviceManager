@@ -41,6 +41,9 @@ class RunTab(QWidget):
                 with layout.hbox():
                     layout.add(self.start)
                     layout.add(self.stop)
+                self.status = QLabel()
+                self.status.setWordWrap(True)
+                layout.add(self.status)
                 layout.add(QLabel('Plan'))
                 layout.add(self.plan_list)
                 layout.add(QLabel(), 1)

@@ -5,11 +5,12 @@ from qtstrap import *
 
 class Signals(QObject):
     rf_received = Signal(dict)
+    adc_received = Signal(dict)
     handshake_received = Signal(dict)
 
     @property
     def message_tree(self):
-        return {'update': {'rf': self.rf_received.emit}}
+        return {'update': {'rf': self.rf_received.emit}, 'adc32': self.adc_received.emit}
 
 
 targets = [

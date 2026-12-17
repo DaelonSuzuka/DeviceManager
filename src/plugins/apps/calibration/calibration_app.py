@@ -11,6 +11,7 @@ from .results_tab import ResultsTab
 from .plan_tab import PlanTab
 from .run_tab import RunTab
 from .worker import CalibrationWorker
+from .adc_probe import AdcProbe, summarize
 
 
 @DeviceManager.subscribe
@@ -41,9 +42,14 @@ class CalibrationApp(QWidget):
         self.graphs = GraphTab()
         self.setup = RunTab()
         self.setup.start.clicked.connect(self.start_worker)
-        self.setup.stop.clicked.connect(self.worker.stop)
+        self.setup.stop.clicked.connect(self.stop_worker)
 
         self.results_tab = ResultsTab()
+        self.probe = AdcProbe()
+        self.probe.updated.connect(self.progress.setValue)
+        self.probe.status.connect(self.setup.status.setText)
+        self.probe.finished.connect(self.probe_finished)
+        QApplication.instance().aboutToQuit.connect(self.probe.stop)
 
         tabs = {
             'Plan': self.plans,
@@ -60,14 +66,36 @@ class CalibrationApp(QWidget):
             layout.add(self.tabs, 1)
 
     def close(self):
-        self.worker.stop()
+        if self.setup.stop.isEnabled():
+            self.stop_worker()
         self._thread.terminate()
         return True
 
     def start_worker(self):
         plan = self.setup.get_plan()
+        self.setup.status.clear()
+        if plan['name'] == 'adc_probe':
+            self.probe.start(plan, self.devices)
+            if self.probe.running:
+                self.worker_started(len(self.probe.points))
+        else:
+            self.worker.start(plan)
 
-        self.worker.start(plan)
+    def stop_worker(self):
+        if self.probe.running:
+            self.probe.stop()
+        else:
+            self.worker.stop()
+
+    def device_removed(self, guid):
+        if self.probe.running and guid in self.probe.guids:
+            self.probe.stop('Device disconnected; check PTT')
+
+    def probe_finished(self, results):
+        self.worker_stopped()
+        self.results_tab.everything.setText(json.dumps(results, indent=4))
+        self.results_tab.data.setText(json.dumps(results['data'], indent=4))
+        self.results_tab.header.setPlainText(summarize(results))
 
     def worker_started(self, steps):
         self.progress.setMaximum(steps)
