@@ -8,10 +8,10 @@ keywords: [daemon, websocket, servitor, codex_client, serial]
 
 The first cut implements the smart daemon, not the separate transport owner. `src/bench_daemon.py` imports the existing profiles and exposes only named queries, not PTT or switching. It requires `codex-engine-pyqt` with `codex.daemon` (2eb05e9 or later). The normal GUI still owns serial ports directly: **stop one before starting the other**. Do not run calibration through this API. The original gateway proposal follows for design history.
 
-On Servitor Prime, check `systemctl --user status codex-bench` and port ownership (`fuser -v /dev/ttyS2 /dev/ttyS3 /dev/ttyUSB*`). Check `/dev/serial/by-id` before assuming the USB assignments. Start on demand from the DeviceManager checkout with its uv environment provisioned:
+On Servitor Prime, check `systemctl --user status codex-bench` and port ownership (`fuser -v /dev/ttyS[0-5] /dev/ttyUSB*`). Check `/dev/serial/by-id` before assuming the USB assignments. Start on demand from the DeviceManager checkout with its uv environment provisioned:
 
 ```sh
-systemd-run --user --collect --unit=codex-bench --working-directory="$PWD" "$PWD/.venv/bin/python" -u src/bench_daemon.py /dev/ttyS2 /dev/ttyS3 /dev/ttyUSB0 /dev/ttyUSB1 /dev/ttyUSB2
+systemd-run --user --collect --unit=codex-bench --working-directory="$PWD" "$PWD/.venv/bin/python" -u src/bench_daemon.py /dev/ttyS[0-5] /dev/ttyUSB0 /dev/ttyUSB1 /dev/ttyUSB2
 ```
 
 This is a transient unit. Use `journalctl --user -u codex-bench` and `systemctl --user stop codex-bench`. No login startup. Serial discovery is active (sends protocol probes); use only known rig ports. The daemon listens on IPv4 loopback without application auth. From the desktop use `ssh -4 -N -L 127.0.0.1:43001:127.0.0.1:43001 servitor-prime.local` and install just `codex-engine-pyqt/client` or put that directory on the Python path. No Qt required on the client.
