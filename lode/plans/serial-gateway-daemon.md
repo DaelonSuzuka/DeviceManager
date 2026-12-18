@@ -1,4 +1,31 @@
-# Serial Gateway Daemon (Pipe Dream)
+---
+type: plan
+status: active
+summary: Codex Engine instrument daemon exists; persistent raw transport and GUI migration deferred.
+keywords: [daemon, websocket, servitor, codex_client, serial]
+---
+# Codex Engine daemon
+
+The first cut implements the smart daemon, not the separate transport owner. `src/bench_daemon.py` imports the existing profiles and exposes only named queries, not PTT or switching. It requires `codex-engine-pyqt` with `codex.daemon` (2eb05e9 or later). The normal GUI still owns serial ports directly: **stop one before starting the other**. Do not run calibration through this API. The original gateway proposal follows for design history.
+
+On Servitor Prime, check `systemctl --user status codex-bench` and port ownership (`fuser -v /dev/ttyS2 /dev/ttyS3 /dev/ttyUSB*`). Check `/dev/serial/by-id` before assuming the USB assignments. Start on demand from the DeviceManager checkout with its uv environment provisioned:
+
+```sh
+systemd-run --user --collect --unit=codex-bench --working-directory="$PWD" "$PWD/.venv/bin/python" -u src/bench_daemon.py /dev/ttyS2 /dev/ttyS3 /dev/ttyUSB0 /dev/ttyUSB1 /dev/ttyUSB2
+```
+
+This is a transient unit. Use `journalctl --user -u codex-bench` and `systemctl --user stop codex-bench`. No login startup. Serial discovery is active (sends protocol probes); use only known rig ports. The daemon listens on IPv4 loopback without application auth. From the desktop use `ssh -4 -N -L 127.0.0.1:43001:127.0.0.1:43001 servitor-prime.local` and install just `codex-engine-pyqt/client` or put that directory on the Python path. No Qt required on the client.
+
+```python
+from codex_client import Engine
+with Engine() as rig:
+    print(rig.devices())  # wait for enumeration; check profile, port and identity
+    print(rig['Alpha4510A'].forward.history(seconds=30))
+```
+
+Use the instance `id` if a profile is ambiguous. Subscribe with `rig['TS-480'].frequency.connect(callback)` before calling `get_vfoA_frequency()`. Calls enqueue queries, not confirmed hardware responses. Tuner `adc_probe()` needs the special bench image; observe `adc_received`. Reconnect with a fresh Engine, re-list and re-subscribe. The daemon retains up to 4096 events per signal while that device stays attached, not across daemon restarts. Events include `seq`, Unix `time` and `args`.
+
+## Original proposal: serial gateway daemon
 
 ## Problem
 
