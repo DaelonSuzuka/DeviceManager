@@ -200,6 +200,8 @@ class CalibrationWorker(QObject):
     def update(self):
         self.updated.emit(self.current_point)
 
+        # FIXME(ari): No point deadline. If the Alpha or target stops reporting
+        # or the reference never settles, we wait here with the radio keyed.
         if self.data.is_ready():
             result = self.data.get_data()
             result['freq'] = self.points[self.current_point].freq

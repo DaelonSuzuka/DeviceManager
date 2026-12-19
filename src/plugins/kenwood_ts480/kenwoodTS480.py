@@ -71,6 +71,8 @@ class TS480(SerialDevice):
             self.signals.unkeyed.emit()
 
     def close(self):
+        # FIXME(ari): Both RX commands stay queued. super().close() closes the
+        # port before communicate() can write either one, so the radio may stay keyed.
         self.unkey()
         self.unkey()
         super().close()
