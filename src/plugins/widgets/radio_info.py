@@ -26,6 +26,8 @@ class RadioInfo(QWidget):
         device.signals.power.connect(lambda s: self.power.setText(s))
         device.signals.frequency.connect(lambda s: self.frequency.setText(s))
         device.signals.mode.connect(lambda s: self.mode.setText(s))
+        # FIXME(ari): Unplugging within 50 ms clears self.device before this
+        # callback runs, so get_initial_radio_state() queries None.
         QTimer.singleShot(50, self.get_initial_radio_state)
 
     def get_initial_radio_state(self):
