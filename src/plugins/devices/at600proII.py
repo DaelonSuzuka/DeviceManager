@@ -63,6 +63,8 @@ class AT600ProII(JudiStandardMixin, SerialDevice):
         self.send('{"command":{"select_antenna":%s}}' % antenna)
 
     def set_relays(self, caps=None, inds=None, z=None):
+        # FIXME(ari): Truth tests drop explicit zero settings, and two or more
+        # nonzero fields run together without JSON commas.
         cmd = '{"command":{"set_relays":{'
         if caps:
             cmd += '"caps":%s' % (caps)

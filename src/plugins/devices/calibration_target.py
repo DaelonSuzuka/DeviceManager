@@ -51,6 +51,8 @@ class CalibrationTarget(JudiStandardMixin, SerialDevice):
         self.message_tree.merge(self.common_message_tree)
 
     def enable_rf_updates(self):
+        # FIXME(ari): AT-200ProIIv2 currently answers individual 'rf' requests
+        # but ignores 'enable_updates'. The keyed calibration worker waits for a stream.
         self.send({ "request": "enable_updates" })
         
     def disable_rf_updates(self):
