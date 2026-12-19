@@ -18,6 +18,8 @@ for f in files:
         except AttributeError:
             pass
 
+# FIXME(ari): This scans the whole process. Even an unrelated FooApp(QWidget)
+# defined before this import becomes a tab, without being in any plugin.
 apps = [x for x in QWidget.__subclasses__() if x.__name__.endswith('App')]
 
 # until the main ui supports reordering tabs, lets force the servitor
