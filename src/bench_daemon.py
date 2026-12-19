@@ -3,18 +3,20 @@ import argparse
 import logging
 import signal
 
-from qtpy.QtCore import QCoreApplication, QTimer
+from qtpy.QtCore import QCoreApplication, QSettings, QTimer
 
 from codex import DeviceManager
 from codex.daemon import EngineServer
 from plugins.devices.alpha4510A import Alpha4510A
 from plugins.devices.calibration_target import CalibrationTarget
 from plugins.devices.dts6 import DTS6
+from plugins.devices.kc901c import KC901C
 from plugins.kenwood_ts480.kenwoodTS480 import TS480
 
 
 # A successful call only queues a device query; watch the named signals for replies.
 QUERIES = {
+    KC901C.profile_name: {'acquire': KC901C.acquire, 'sweep': KC901C.sweep, 'release': KC901C.release},
     TS480.profile_name: {
         'check_status': TS480.check_status,
         'get_vfoA_frequency': TS480.get_vfoA_frequency,
@@ -42,6 +44,11 @@ def main():
     manager = DeviceManager(app, port_filter=lambda p: p.device in args.serial)
     manager.starting_devices = []
     server = EngineServer(manager, QUERIES, port=args.port)
+    settings = QSettings()
+    if host := settings.value('kc901c/host', ''):
+        vna = KC901C(host, settings.value('kc901c/port', 901, type=int), app)
+        server.add(vna)  # QTcpSocket drives this profile, not the serial scan loop.
+        app.aboutToQuit.connect(vna.close)
     app.aboutToQuit.connect(server.close)
     app.aboutToQuit.connect(manager.close)
     for sig in (signal.SIGTERM, signal.SIGINT):

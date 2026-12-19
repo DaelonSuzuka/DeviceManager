@@ -1,5 +1,13 @@
 # Device Plugins
 
+## KC901C+ Ethernet VNA
+
+`src/plugins/devices/kc901c.py` is a Qt TCP instrument, not a serial profile. The VNA tab (`src/plugins/apps/vna.py`) and `bench_daemon.py` both use it directly. The daemon registers it with `EngineServer.add`, not the serial scan. See [daemon setup](../plans/serial-gateway-daemon.md). The tab remembers the last acquired endpoint locally; use only one controller at a time.
+
+`acquire()` takes remote control. Wait for `acquired(serial)` before `sweep(start_hz, stop_hz, points=101)`. Wait for `sweep_received(dict)` before the next sweep. The payload contains `serial`, `calibration='caloff'` and `s11` rows `[Hz, real, imaginary]`. This is raw reflection data, **not** calibrated impedance. The bench C+ counts intervals (11 readings require 10 on the wire), unlike newer manuals. The plugin requests 3–501 points, rejects wrong grids and partial packets, and never requests continuous output. `test_kc901c.py` exercises desktop and protocol against loopback TCP.
+
+Subscribe to `failed(str)` and `released()` too. Call `release()` in a finally block after taking control. There is one session per instrument, not per daemon client. Release also runs after 60 s idle or a sweep timeout. STOP and LOCAL have no acknowledgement; `released` means the connection closed, not proof the physical keypad responded. Check the panel after a link failure.
+
 ## JUDI Protocol
 
 All LDG tuners communicate over serial using JSON messages following the JUDI standard

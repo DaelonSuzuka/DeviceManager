@@ -26,7 +26,7 @@ The plugin loader should be extracted into a standalone package. The proper plac
 ## Plugin Types
 
 ### Device Plugins (`src/plugins/devices/`)
-- Each file defines one `SerialDevice` subclass with `JudiStandardMixin`
+- Serial profiles subclass `SerialDevice`; only JUDI profiles also use `JudiStandardMixin`. The [KC901C+](../plugins/devices.md) uses a `QTcpSocket` instead and is instantiated explicitly by the VNA tab and configured daemon.
 - Must set `profile_name` class attribute (unique string)
 - `__init__.py` auto-imports all `.py` files so `SerialDevice.__subclasses__()` works
 

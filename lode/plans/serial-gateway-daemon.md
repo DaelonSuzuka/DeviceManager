@@ -25,6 +25,19 @@ with Engine() as rig:
 
 Use the instance `id` if a profile is ambiguous. Subscribe with `rig['TS-480'].frequency.connect(callback)` before calling `get_vfoA_frequency()`. Calls enqueue queries, not confirmed hardware responses. Tuner `adc_probe()` needs the special bench image; observe `adc_received`. Reconnect with a fresh Engine, re-list and re-subscribe. The daemon retains up to 4096 events per signal while that device stays attached, not across daemon restarts. Events include `seq`, Unix `time` and `args`.
 
+## Optional Ethernet instrument
+
+The [KC901C+ plugin](../plugins/devices.md) is opt-in. Set `kc901c/host` and optionally `kc901c/port` (default 901) in `QSettings('DaelonCo', 'DeviceManager')` on the **daemon host**, then restart the bench daemon. Remove the host key to disable. A successful acquisition in the desktop VNA tab saves these keys on that computer. On a headless bench use the DeviceManager interpreter, e.g.:
+
+```python
+from qtpy.QtCore import QSettings
+s = QSettings('DaelonCo', 'DeviceManager')
+s.setValue('kc901c/host', '10.0.90.1')  # Servitor bench; verify on instrument IP SET
+s.sync()
+```
+
+Listing `rig['KC901C+']` confirms configuration only. Verify by acquiring, checking the ID, sweeping and releasing. On Servitor use `~/.local/bin/uv run --no-project --with 'websockets>=15' python` with `~/projects/codex-engine-pyqt/client` on the Python path for the client, not the Qt venv. Reconnect by waiting for `released` and acquiring again; the instrument does not get polled on daemon startup.
+
 ## Original proposal: serial gateway daemon
 
 ## Problem
