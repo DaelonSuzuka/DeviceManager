@@ -1,4 +1,36 @@
-"""KC901C+ Ethernet S11. Connecting takes the front panel away from the operator."""
+"""KC901C+ Ethernet S11 — bench operating notes.
+
+Setup: disconnect transmitter/amplifier from the measurement path. Port 1
+(right N jack facing the display) goes to the DUT input. For S11 leave the
+intended load on the DUT output. Never key a radio into the analyzer.
+FUNC > Settings > Network ON > IP SET; static IPv4, no DHCP on this model.
+Servitor bench: 10.0.90.1:901, ID 000018022036, firmware 1.0.5. In the VNA
+tab enter host and port separately. The daemon reads kc901c/host and
+kc901c/port from DeviceManager QSettings on its own host at startup.
+Listing is passive.
+
+One controller at a time (including desktop vs daemon). Subscribe first:
+    rig['KC901C+'].acquire()       -> acquired(serial); panel beeps and locks
+    sweep(13950200, 14050200, 11)  -> sweep_received(dict); repeat as needed
+    release()                      -> released(); use finally, also on error
+Wait for each signal or failed(message); method return is NOT completion.
+Idle release: 60 s. STOP and LOCAL are silent; released means disconnected.
+If the link dies check the keypad before assuming the panel is back.
+
+Wire: send bare C, then LF-terminated commands. INIT and STOP need time,
+not an ACK. Our unit returns N+1 samples for N intervals, inclusive. Do not
+try N=1 (possible continuous output). Trace rows are [Hz, real, imag] of
+raw S11, NOT impedance. Keep the fixture and cables fixed. For absolute Z,
+measure open/short/load at the DUT plane on the same grid and correct in
+software; verify against an independent standard. Do not assume the panel's
+calibration applies. This unit returned err_par1 for S11 RUN with calsys.
+
+https://deepace.net/custom/kc901-programming-manual/index.html
+See THIRD-generation sections 3.3.14–19, not fourth-generation commands.
+Manual 0.7.1 covers C+ firmware >=1.2.9; test against hardware before use.
+User calibration is listed as unavailable remotely. S21 (Port 2 receiver),
+spectrum, field strength and sources are not implemented by this driver.
+"""
 import math
 
 from qtpy.QtCore import QObject, QTimer, Signal
