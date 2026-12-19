@@ -5,7 +5,7 @@ import qtawesome as qta
 from networking import NetworkStatusWidget
 from codex import DeviceControlsDockWidget
 
-from plugins.apps import *
+from plugins.apps import apps
 
 
 class MainWindow(BaseMainWindow):

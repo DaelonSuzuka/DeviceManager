@@ -28,17 +28,18 @@ The plugin loader should be extracted into a standalone package. The proper plac
 ### Device Plugins (`src/plugins/devices/`)
 - Serial profiles subclass `SerialDevice`; only JUDI profiles also use `JudiStandardMixin`. The [KC901C+](../plugins/devices.md) uses a `QTcpSocket` instead and is instantiated explicitly by the VNA tab and configured daemon.
 - Must set `profile_name` class attribute (unique string)
-- `__init__.py` auto-imports all `.py` files so `SerialDevice.__subclasses__()` works
+- `pkgutil.walk_packages` imports modules for registration in `SerialDevice.__subclasses__()`. Import a profile from its own module, not the package.
 
 ### App Plugins (`src/plugins/apps/`)
-- QWidget subclasses with names ending in `App`
-- Must set `tab_name` attribute for tab label
-- `__init__.py` collects `QWidget.__subclasses__()` where name ends with `App`
-- `ServitorApp` is forced to first tab position
+- Define a `QWidget` subclass with a name ending in `App` and a `tab_name` label.
+- `pkgutil.walk_packages` finds modules and nested packages. Only classes defined in the visited module qualify, not imported widgets or unrelated classes in the process.
+- `MainWindow` imports the `apps` list. `ServitorApp` comes first, then standalone tabs before nested ones.
+
+For either kind, add one file to the existing package. No registry edit or per-file marker. New subpackages need `__init__.py`. Check discovery offscreen with `uv run python test_discovery.py`.
 
 ### Widget Plugins (`src/plugins/widgets/`)
 - Shared UI control widgets used across apps
-- Auto-imported by devices `__init__.py` pattern
+- Unlike devices and apps, `widgets/__init__.py` still re-exports classes for consumers of `from plugins.widgets import *`.
 
 ### External Plugin Directories
 - `src/plugins/kenwood_ts480/` — Kenwood TS-480 radio device

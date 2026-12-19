@@ -4,28 +4,13 @@ Design and structural problems discovered during code review.
 
 ## Wildcard Imports (Pervasive)
 
-`from qtstrap import *` appears in 77+ files. `from plugins.apps import *` and `from plugins.widgets import *` appear in most app/widget files.
-
-**Problems:**
-- Impossible to know where any symbol originates without reading qtstrap source
-- Makes IDE static analysis and type checking impossible
-- Risk of name collisions as qtstrap evolves
-- `plugins.apps import *` imports an unknown set of dynamically-hoisted symbols
-
-**Recommendation:** Replace incrementally with explicit named imports. Start with core files, then propagate.
+`from qtstrap import *` and `from plugins.widgets import *` make symbol origins difficult to trace and risk name collisions. `MainWindow` now imports only `apps` from `plugins.apps`.
 
 ## Dynamic Import / Plugin Discovery Fragility
 
-The `__init__.py` files in `devices/`, `apps/`, and `widgets/` walk their directory, import every `.py` file, and rely on `__subclasses__()` for discovery.
+[App and device discovery](../architecture/plugin-system.md) no longer copies classes into package namespaces. Tabs include indirect QWidget subclasses and exclude classes defined outside the plugin modules. Keep one-file registration; don't replace it with a hand-maintained list.
 
-**Problems:**
-- `QWidget.__subclasses__()` only returns *direct* subclasses — intermediate base classes are silently dropped
-- Any class ending in `App` from any imported module gets swept up (not just plugin classes)
-- The calibration `test_data.py` (9.6K lines) and `test_data2.py` (25.7K lines) are imported at module load time, adding startup latency
-- No `__all__` defined anywhere — wildcard imports pull in everything
-- The "gross blob of shit" comment in widgets/`__init__.py` acknowledges this
-
-**Recommendation:** Replace with explicit `__all__` lists. Move test data files out of the import path.
+Remaining issues: `widgets/__init__.py` still exports every class it finds, and app discovery still imports calibration `test_data.py` and `test_data2.py` at startup. Move large test data out of the import path.
 
 ## Code Duplication (~40-50% of app/widget code)
 

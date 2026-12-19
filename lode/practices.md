@@ -22,8 +22,7 @@ Consequences for any collaborator (human or AI):
 - Device plugins live in `src/plugins/devices/`. Each is a Python file defining a class inheriting `SerialDevice` (+ optional `JudiStandardMixin`)
 - App plugins live in `src/plugins/apps/`. Each is a Python file or subdirectory with a QWidget subclass ending in `App`
 - Widget plugins live in `src/plugins/widgets/`. Shared UI controls used across apps
-- All plugins require an empty `plugin.json` in their root directory for discovery
-- Device and app `__init__.py` files use dynamic import glob to auto-discover all `.py` files in their directory
+- `plugin.json` marks the outer plugin package. Adding a device or app to the existing package takes one Python file; `pkgutil.walk_packages` discovers it. See [plugin discovery](architecture/plugin-system.md).
 
 ## Device Protocol
 - Devices communicate via JSON-over-serial using the JUDI standard

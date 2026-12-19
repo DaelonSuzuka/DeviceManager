@@ -1,27 +1,22 @@
-import os, sys
-from pathlib import Path
+from importlib import import_module
+from pkgutil import walk_packages
 
-dir_path = os.path.dirname(os.path.abspath(__file__))
-files = [str(f.relative_to(dir_path).as_posix())[:-3] for f in Path(dir_path).rglob("*.py")]
-if '__init__' in files:
-    files.remove('__init__')
+from qtstrap import QWidget
 
-files = [f.replace('/', '.') for f in files]
 
-for f in files:
-    mod = __import__('.'.join([__name__, f]), fromlist=[f])
-    to_import = [getattr(mod, x) for x in dir(mod) if isinstance(getattr(mod, x), type)]
+def _discover_apps():
+    for info in walk_packages(__path__, __name__ + '.'):
+        module = import_module(info.name)
+        for name, cls in vars(module).items():
+            if (
+                name.endswith('App')
+                and isinstance(cls, type)
+                and issubclass(cls, QWidget)
+                and cls.__module__ == module.__name__
+                and cls.__name__ == name
+            ):
+                yield cls
 
-    for i in to_import:
-        try:
-            setattr(sys.modules[__name__], i.__name__, i)
-        except AttributeError:
-            pass
 
-# FIXME(ari): This scans the whole process. Even an unrelated FooApp(QWidget)
-# defined before this import becomes a tab, without being in any plugin.
-apps = [x for x in QWidget.__subclasses__() if x.__name__.endswith('App')]
-
-# until the main ui supports reordering tabs, lets force the servitor
-# app to the front of the list
-apps.insert(0, apps.pop(apps.index(ServitorApp)))
+# Keep Servitor first, then standalone tabs before nested packages as before.
+apps = sorted(_discover_apps(), key=lambda cls: (cls.__name__ != 'ServitorApp', cls.__module__.count('.')))
