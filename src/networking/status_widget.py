@@ -55,6 +55,8 @@ class NetworkStatusWidget(QWidget):
         
         menu.addSeparator()
         for host in self.hosts:
+            # FIXME(ari): triggered(False) overwrites the captured address. Selecting
+            # a discovered host passes False to connect_to_remote instead of its IP.
             menu.addAction(QAction(host.hostname, self, triggered=lambda a=host.address: self.connect_client(a)))
 
         # menu.addSeparator()
